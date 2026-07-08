@@ -150,9 +150,9 @@ Modify this file when adding runtime settings.
 Current settings:
 
 - `MCP_SERVER_NAME`
-- `MCP_SERVER_TRANSPORT`
 - `MCP_SERVER_HOST`
 - `MCP_SERVER_PORT`
+- `MCP_SERVER_PATH`
 - `MCP_SERVER_LOG_LEVEL`
 
 Add configuration here instead of reading environment variables throughout the
@@ -177,7 +177,11 @@ The current entry point:
 
 1. loads `ServerConfig`;
 2. creates the FastMCP server;
-3. runs it with the configured transport.
+3. runs it with FastMCP Streamable HTTP.
+
+Do not add transport selection unless a new specification changes the project
+scope. This blueprint targets OCI Enterprise AI hosted deployment, where
+Streamable HTTP is the only supported runtime mode for this project.
 
 Keep import-time side effects out of this file. Creating the server should be
 possible in tests without binding ports or starting a process.
@@ -208,29 +212,28 @@ Examples of changes that need a spec:
 - changing deployment behaviour;
 - adding OCI integration.
 
-## Transport Configuration
+## Streamable HTTP Runtime
 
-FastMCP supports multiple transports, including `stdio`, `http`, `sse`, and
-`streamable-http`.
+The blueprint intentionally supports only FastMCP Streamable HTTP.
 
-The sample server defaults to `stdio`:
+Run locally with the default hosted-style binding:
 
 ```bash
 python -m oci_mcp_blueprint.server
 ```
 
-To run with Streamable HTTP:
+For local development, bind to localhost if preferred:
 
 ```bash
-MCP_SERVER_TRANSPORT=streamable-http \
 MCP_SERVER_HOST=127.0.0.1 \
 MCP_SERVER_PORT=8080 \
+MCP_SERVER_PATH=/mcp \
 python -m oci_mcp_blueprint.server
 ```
 
-FastMCP serves Streamable HTTP using its default MCP path. The current blueprint
-does not yet expose path configuration through `ServerConfig`; add that in a
-future spec if a deployment target requires a custom path.
+The server does not support `stdio`, `sse`, or a generic transport selection
+environment variable. Those modes are useful in other MCP contexts, but they do
+not fit this blueprint's OCI Enterprise AI deployment target.
 
 ## Suggested Customization Workflow
 

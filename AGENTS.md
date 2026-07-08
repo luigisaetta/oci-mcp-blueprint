@@ -152,6 +152,10 @@ or maintain.
 ## MCP server design expectations
 
 * Treat the MCP server contract as a stable public interface.
+* Support FastMCP Streamable HTTP as the only runtime transport for this
+  blueprint, because the target deployment is OCI Enterprise AI.
+* Do not add `stdio`, `sse`, or generic transport selection unless a future
+  specification explicitly changes the deployment target.
 * Keep protocol schemas, request validation, response serialisation, capability
   declarations, and error payloads explicit and tested.
 * Keep tool, resource, and prompt definitions documented in specifications.

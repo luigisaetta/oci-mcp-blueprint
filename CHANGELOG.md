@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Changed
+
+* Restricted the sample server runtime to FastMCP Streamable HTTP only, aligned
+  with the OCI Enterprise AI hosted deployment target.
+
 ### Added
 
 * Added the initial specification for the sample Python FastMCP server.

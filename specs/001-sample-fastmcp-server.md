@@ -23,7 +23,7 @@ the minimum useful shape of the project:
 * typed tool inputs and outputs;
 * modular business logic separated from MCP registration;
 * deterministic fake data suitable for tests and demos;
-* local execution and future OCI packaging compatibility.
+* Streamable HTTP execution and future OCI packaging compatibility.
 
 FastMCP is the chosen MCP framework. As of 2026-07-08, PyPI lists `fastmcp`
 `3.4.3` as the latest release, released on 2026-07-05, with Python `>=3.10`
@@ -33,6 +33,7 @@ pin dependencies in the project environment for reproducibility.
 ## Goals
 
 * Implement a Python MCP server using FastMCP.
+* Support Streamable HTTP as the only runtime transport.
 * Expose exactly two sample tools in the first version:
   * `get_schema`
   * `get_data`
@@ -52,6 +53,8 @@ pin dependencies in the project environment for reproducibility.
 * Add OCI deployment factory code in this specification.
 * Add agent orchestration, LangGraph, A2A, or unrelated framework examples.
 * Provide a generic query engine.
+* Support `stdio`, `sse`, or other MCP transports. They are intentionally out
+  of scope because the blueprint targets OCI Enterprise AI hosted deployment.
 
 ## Proposed Project Structure
 
@@ -83,9 +86,9 @@ specs/
 
 The modules have these responsibilities:
 
-* `config.py`: load runtime settings such as server name, transport, host,
-  port, and log level.
-* `server.py`: create and run the FastMCP application.
+* `config.py`: load runtime settings such as server name, host, port, path, and
+  log level.
+* `server.py`: create and run the FastMCP application with Streamable HTTP.
 * `domain/fake_database.py`: contain the hard-coded schema and sample rows.
 * `domain/schema_service.py`: expose schema retrieval logic independent from
   MCP.
@@ -278,13 +281,17 @@ Errors must be deterministic and testable.
 Initial configuration should support:
 
 * `MCP_SERVER_NAME`
-* `MCP_SERVER_TRANSPORT`
 * `MCP_SERVER_HOST`
 * `MCP_SERVER_PORT`
+* `MCP_SERVER_PATH`
 * `MCP_SERVER_LOG_LEVEL`
 
 Defaults should allow local execution without a `.env` file. No OCI-specific
 identifier or secret is required for the sample server.
+
+The only supported transport is FastMCP Streamable HTTP. The default binding
+host should be `0.0.0.0` so the server can run inside a container or hosted
+application runtime.
 
 ## Local Execution
 
@@ -293,7 +300,7 @@ The README should eventually document:
 ```bash
 conda activate oci-mcp-blueprint
 python -m pip install -e .
-python -m oci_mcp_blueprint.server
+MCP_SERVER_HOST=127.0.0.1 python -m oci_mcp_blueprint.server
 ```
 
 The exact command may change if the implementation adds a console script.
@@ -312,6 +319,9 @@ Unit tests must cover:
 * `get_data` enforces `limit`;
 * MCP tool functions delegate to domain services;
 * FastMCP app creation registers both tools.
+* the server entry point always runs `streamable-http`.
+* runtime configuration exposes host, port, and path, but not protocol
+  selection.
 
 Tests must avoid real OCI calls and external network calls.
 
@@ -331,6 +341,7 @@ Update `README.md` when implementation is added with:
 The sample MCP server is acceptable when:
 
 * a FastMCP server can be created from code without side effects at import time;
+* the runtime transport is fixed to `streamable-http`;
 * exactly two public sample tools are registered: `get_schema` and `get_data`;
 * both tools expose typed, documented interfaces;
 * domain logic is tested independently from MCP registration;

@@ -70,6 +70,15 @@ Run the sample MCP server:
 python -m oci_mcp_blueprint.server
 ```
 
+The server runs with FastMCP Streamable HTTP only. It binds to `0.0.0.0:8080`
+and serves the MCP endpoint at `/mcp` by default.
+
+For local-only binding:
+
+```bash
+MCP_SERVER_HOST=127.0.0.1 python -m oci_mcp_blueprint.server
+```
+
 The same entry point is available as a console script:
 
 ```bash
@@ -143,6 +152,10 @@ specs/
 
 Domain logic is separated from FastMCP registration so that another MCP server
 can be created by replacing the domain package and adapting the tool layer.
+
+Runtime transport selection is intentionally not exposed. This blueprint
+supports only Streamable HTTP because it targets OCI Enterprise AI hosted
+deployment.
 
 ## Documentation
 

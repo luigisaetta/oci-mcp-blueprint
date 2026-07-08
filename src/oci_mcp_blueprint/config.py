@@ -15,16 +15,16 @@ class ServerConfig:
 
     Attributes:
         name: Human-readable MCP server name.
-        transport: FastMCP transport name.
-        host: Host used by HTTP-based transports.
-        port: Port used by HTTP-based transports.
+        host: Host used by the Streamable HTTP transport.
+        port: Port used by the Streamable HTTP transport.
+        path: URL path used by the Streamable HTTP transport.
         log_level: Application log level.
     """
 
     name: str = "OCI MCP Blueprint Sample Server"
-    transport: str = "stdio"
-    host: str = "127.0.0.1"
+    host: str = "0.0.0.0"
     port: int = 8080
+    path: str = "/mcp"
     log_level: str = "INFO"
 
     @classmethod
@@ -47,8 +47,8 @@ class ServerConfig:
 
         return cls(
             name=os.getenv("MCP_SERVER_NAME", cls.name),
-            transport=os.getenv("MCP_SERVER_TRANSPORT", cls.transport),
             host=os.getenv("MCP_SERVER_HOST", cls.host),
             port=port,
+            path=os.getenv("MCP_SERVER_PATH", cls.path),
             log_level=os.getenv("MCP_SERVER_LOG_LEVEL", cls.log_level),
         )
