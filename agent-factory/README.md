@@ -80,7 +80,7 @@ settings without returning the access token.
 Dry runs validate inputs and generate command plans without creating OCI
 resources. Non-dry-run deployments build and push the MCP server image, create
 or reuse the Hosted Application, create a Hosted Deployment, and validate the
-hosted `/health` endpoint.
+hosted MCP endpoint with `list_tools`.
 
 After a successful live deployment, the UI outputs include the Hosted
-Application invoke base URL plus ready-to-use `/health` and `/mcp` URLs.
+Application invoke base URL plus the ready-to-use `/mcp` URL.

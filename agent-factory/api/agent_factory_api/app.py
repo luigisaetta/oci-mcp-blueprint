@@ -652,8 +652,8 @@ def _build_steps(commands: list[list[str]]) -> list[FactoryStep]:
             command=commands[7],
         ),
         FactoryStep(
-            "health",
-            "Validate deployed health endpoint",
+            "mcp-validation",
+            "Validate deployed MCP list_tools",
             command=commands[8],
         ),
     ]

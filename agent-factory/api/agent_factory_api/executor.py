@@ -17,7 +17,6 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any, Callable
-from urllib import request
 
 from agent_factory_api.commands import (
     build_agent_runtime_environment,
@@ -244,12 +243,17 @@ def execute_live_deployment_commands(  # pylint: disable=too-many-locals
         )
         outputs["endpoint_url"] = endpoint_url
         try:
-            _run_health_check(
+            _run_mcp_validation(
                 payload=payload,
                 endpoint_url=endpoint_url,
                 command=_replace_placeholders(
-                    _command(commands_by_step_id, "health"),
-                    {"<deployed-health-endpoint>": endpoint_url.rstrip("/")},
+                    _command(commands_by_step_id, "mcp-validation"),
+                    {
+                        "<deployed-mcp-endpoint>": _mcp_endpoint_url(
+                            endpoint_url=endpoint_url,
+                            payload=payload,
+                        )
+                    },
                 ),
                 progress_callback=progress_callback,
                 cwd=repo_root,
@@ -373,7 +377,7 @@ def _resolve_live_payload_identifiers(  # pylint: disable=too-many-arguments
     return resolved_payload
 
 
-def _run_health_check(  # pylint: disable=too-many-arguments
+def _run_mcp_validation(  # pylint: disable=too-many-arguments
     *,
     payload: dict[str, Any],
     endpoint_url: str,
@@ -382,23 +386,23 @@ def _run_health_check(  # pylint: disable=too-many-arguments
     cwd: Path,
     secrets: list[str],
 ) -> None:
-    """Validate the deployed health endpoint with optional JWT authentication.
+    """Validate the deployed MCP endpoint with optional JWT authentication.
 
     Args:
         payload: Normalized deployment payload.
         endpoint_url: Hosted Application invoke base URL.
-        command: Planned unauthenticated health command.
+        command: Planned unauthenticated MCP `list_tools` command.
         progress_callback: Callback used to update step state.
         cwd: Working directory for unauthenticated command execution.
         secrets: Secret values to redact from diagnostics.
 
     Raises:
-        CommandExecutionError: If health validation fails.
+        CommandExecutionError: If MCP validation fails.
     """
 
     if not payload.get("jwt_protection_enabled"):
         _run_step(
-            "health",
+            "mcp-validation",
             command,
             progress_callback,
             cwd=cwd,
@@ -406,32 +410,32 @@ def _run_health_check(  # pylint: disable=too-many-arguments
         )
         return
 
-    progress_callback("health", "running", {"auth": "idcs"})
+    progress_callback("mcp-validation", "running", {"auth": "idcs"})
     access_token = ""
     try:
-        access_token = _fetch_health_check_access_token(payload)
-        _open_health_endpoint(
-            health_url=f"{endpoint_url.rstrip('/')}/health",
+        access_token = _fetch_mcp_validation_access_token(payload)
+        _list_mcp_tools(
+            mcp_url=_mcp_endpoint_url(endpoint_url=endpoint_url, payload=payload),
             access_token=access_token,
         )
     except (IdcsTokenValidationError, ValueError) as exc:
-        raise CommandExecutionError("health", str(exc)) from exc
+        raise CommandExecutionError("mcp-validation", str(exc)) from exc
     except Exception as exc:  # pylint: disable=broad-exception-caught
         sanitized_error = _sanitize_text(str(exc), [*secrets, access_token])
         raise CommandExecutionError(
-            "health",
-            f"Authenticated health check failed: {sanitized_error}",
+            "mcp-validation",
+            f"Authenticated MCP list_tools validation failed: {sanitized_error}",
         ) from exc
 
     progress_callback(
-        "health",
+        "mcp-validation",
         "succeeded",
         {"authenticated": True, "auth": "idcs"},
     )
 
 
-def _fetch_health_check_access_token(payload: dict[str, Any]) -> str:
-    """Fetch an IDCS access token for protected Hosted Application health checks.
+def _fetch_mcp_validation_access_token(payload: dict[str, Any]) -> str:
+    """Fetch an IDCS access token for protected MCP validation.
 
     Args:
         payload: Normalized deployment payload.
@@ -473,7 +477,7 @@ def _fetch_health_check_access_token(payload: dict[str, Any]) -> str:
     if missing_fields:
         names = ", ".join(missing_fields)
         raise ValueError(
-            "Missing IDCS health check configuration for protected Hosted "
+            "Missing IDCS MCP validation configuration for protected Hosted "
             f"Application: {names}"
         )
 
@@ -483,21 +487,28 @@ def _fetch_health_check_access_token(payload: dict[str, Any]) -> str:
     )
 
 
-def _open_health_endpoint(health_url: str, access_token: str) -> None:
-    """Open a protected Hosted Application health endpoint.
+def _list_mcp_tools(mcp_url: str, access_token: str) -> None:
+    """Run MCP list_tools against a protected Hosted Application endpoint.
 
     Args:
-        health_url: Full Hosted Application health URL.
+        mcp_url: Full Hosted Application MCP endpoint URL.
         access_token: IDCS access token.
     """
 
-    health_request = request.Request(
-        health_url,
-        headers={"Authorization": f"Bearer {access_token}"},
-        method="GET",
-    )
-    with request.urlopen(health_request, timeout=30) as response:
-        response.read()
+    import anyio  # pylint: disable=import-outside-toplevel
+    from fastmcp import Client  # pylint: disable=import-outside-toplevel
+
+    async def list_tools() -> None:
+        async with Client(mcp_url, auth=access_token, timeout=30) as client:
+            await client.list_tools()
+
+    anyio.run(list_tools)
+
+
+def _mcp_endpoint_url(*, endpoint_url: str, payload: dict[str, Any]) -> str:
+    """Build the deployed Streamable HTTP MCP endpoint URL."""
+
+    return f"{endpoint_url.rstrip('/')}/{str(payload['mcp_server_path']).lstrip('/')}"
 
 
 def _run_step(  # pylint: disable=too-many-arguments
@@ -1078,7 +1089,7 @@ def _commands_by_step_id(commands: list[list[str]]) -> dict[str, list[str]]:
         "hosted-application",
         "hosted-deployment",
         "deployment-readiness",
-        "health",
+        "mcp-validation",
     ]
     return dict(zip(step_ids, commands))
 

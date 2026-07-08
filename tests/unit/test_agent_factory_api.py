@@ -22,7 +22,10 @@ from agent_factory_api.commands import (  # noqa: E402
     build_hosted_application_urls,
     build_resolved_identifiers,
 )
-from agent_factory_api.executor import _select_endpoint_url  # noqa: E402
+from agent_factory_api.executor import (
+    _mcp_endpoint_url,
+    _select_endpoint_url,
+)  # noqa: E402
 from agent_factory_api.models import (  # noqa: E402
     redact_payload,
     validate_deployment_payload,
@@ -90,6 +93,18 @@ def test_deployment_plan_uses_mcp_runtime_environment() -> None:
     assert "A2A_SERVER_HOST" not in plan["runtime_environment"]
 
 
+def test_deployment_plan_validates_mcp_list_tools() -> None:
+    """Verify the final Hosted Application validation uses MCP list_tools."""
+
+    plan = build_deployment_plan(_valid_payload(), dry_run=True)
+    validation_command = plan["commands"][-1]
+
+    assert validation_command[-1] == "<deployed-mcp-endpoint>"
+    assert "list_tools" in validation_command[2]
+    assert "/health" not in " ".join(validation_command)
+    compile(validation_command[2], "<mcp-validation>", "exec")
+
+
 def test_dry_run_resolves_namespace_for_displayed_docker_commands() -> None:
     """Verify dry-run command display uses the real OCI tenancy namespace."""
 
@@ -143,14 +158,14 @@ def test_hosted_application_urls_are_mcp_specific() -> None:
     urls = build_hosted_application_urls("https://example.test/invoke/")
 
     assert urls["hosted_application_invoke_url"] == "https://example.test/invoke"
-    assert urls["hosted_application_health_url"] == "https://example.test/invoke/health"
     assert urls["hosted_application_mcp_url"] == "https://example.test/invoke/mcp"
+    assert "hosted_application_health_url" not in urls
     assert "hosted_application_agent_card_url" not in urls
     assert "hosted_application_message_stream_url" not in urls
 
 
 def test_select_endpoint_url_prefers_concrete_oci_endpoint() -> None:
-    """Verify health checks prefer OCI-returned endpoints over fallback URLs."""
+    """Verify MCP validation prefers OCI-returned endpoints over fallback URLs."""
 
     endpoint_url = _select_endpoint_url(
         readiness_output={},
@@ -173,6 +188,17 @@ def test_select_endpoint_url_prefers_readiness_endpoint() -> None:
     )
 
     assert endpoint_url == "https://ready.example.com/invoke"
+
+
+def test_mcp_endpoint_url_uses_configured_server_path() -> None:
+    """Verify Hosted Application validation targets the configured MCP path."""
+
+    url = _mcp_endpoint_url(
+        endpoint_url="https://example.test/invoke/",
+        payload={**_valid_payload(), "mcp_server_path": "/custom-mcp"},
+    )
+
+    assert url == "https://example.test/invoke/custom-mcp"
 
 
 def test_ready_script_does_not_embed_plaintext_secrets() -> None:

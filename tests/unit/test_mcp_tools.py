@@ -7,8 +7,6 @@ Description: Unit tests for FastMCP tool registration helpers.
 
 import asyncio
 
-from starlette.testclient import TestClient
-
 from oci_mcp_blueprint.config import ServerConfig
 from oci_mcp_blueprint.domain.errors import UnknownTableError
 from oci_mcp_blueprint.mcp.tools import _run_tool, create_mcp_server
@@ -54,18 +52,6 @@ def test_create_mcp_server_registers_expected_tools():
     tool_names = {tool.name for tool in tools}
 
     assert tool_names == {"get_schema", "get_data"}
-
-
-def test_create_mcp_server_exposes_health_route():
-    """Verify hosted deployments can validate runtime readiness."""
-
-    mcp = create_mcp_server()
-
-    with TestClient(mcp.http_app()) as client:
-        response = client.get("/health")
-
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
 
 
 def _raise_unknown_table():

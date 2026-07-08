@@ -28,7 +28,7 @@ server image.
 * Generate the Hosted Application runtime environment for the MCP server.
 * Optionally configure Hosted Application JWT protection through
   `IDCS_AUTH_CONFIG`.
-* Return the Hosted Application invoke URL plus MCP and health URLs.
+* Return the Hosted Application invoke URL plus the MCP endpoint URL.
 * Provide a Docker Compose deployment for the factory itself.
 
 ## Non-goals
@@ -71,6 +71,9 @@ MCP_SERVER_LOG_LEVEL=<selected log level>
 The server exposes FastMCP Streamable HTTP only. The factory must not emit
 transport-selection variables.
 
+The runtime entry point must run FastMCP with host/origin protection disabled so
+OCI Hosted Application proxy Host headers do not block standard MCP requests.
+
 ## Optional JWT Protection
 
 When JWT protection is disabled, the Hosted Application inbound authentication
@@ -105,7 +108,8 @@ The backend orchestrates deployment steps in this order:
 8. Create the Hosted Application.
 9. Create the Hosted Deployment with the pushed Docker image.
 10. Poll deployment readiness.
-11. Validate the deployed `/health` endpoint.
+11. Validate the deployed MCP endpoint with the standard `list_tools`
+    operation.
 12. Return non-secret deployment outputs and endpoint URLs.
 
 Commands must be built as argument lists, not by concatenating shell strings
@@ -113,10 +117,9 @@ from untrusted input.
 
 ## Endpoint Outputs
 
-The deployed MCP server exposes:
+The deployed MCP server exposes Streamable HTTP at:
 
 ```text
-<invoke_url>/health
 <invoke_url>/mcp
 ```
 
@@ -128,7 +131,6 @@ For a completed deployment, the factory returns:
 
 ```text
 hosted_application_invoke_url
-hosted_application_health_url
 hosted_application_mcp_url
 hosted_application_id
 hosted_deployment_id
@@ -148,8 +150,9 @@ The feature is accepted when:
 * Runtime environment generation uses only MCP server variables.
 * Optional JWT configuration follows the Hosted Application `IDCS_AUTH_CONFIG`
   approach.
-* The runtime MCP server provides `GET /health`.
+* The factory validates the hosted runtime by running MCP `list_tools`.
 * Documentation describes how to run and customize the Hosted Deployment
   Factory.
 * Tests cover validation, command planning, runtime environment generation,
-  ready script generation, endpoint URL derivation, and health route exposure.
+  ready script generation, endpoint URL derivation, and MCP `list_tools`
+  validation.

@@ -641,8 +641,6 @@ export default function Home() {
                   <dd>{run.outputs?.hosted_deployment_id ?? "Pending real deployment"}</dd>
                   <dt>MCP URL</dt>
                   <dd>{run.outputs?.hosted_application_mcp_url ?? "Pending real deployment"}</dd>
-                  <dt>Health URL</dt>
-                  <dd>{run.outputs?.hosted_application_health_url ?? "Pending real deployment"}</dd>
                   <dt>Compartment ID</dt>
                   <dd>{run.outputs?.resolved_identifiers?.compartment_id ?? "n/a"}</dd>
                 </dl>

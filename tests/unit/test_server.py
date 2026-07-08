@@ -43,4 +43,5 @@ def test_main_runs_streamable_http_only(monkeypatch):
         "host": "127.0.0.1",
         "port": 9090,
         "path": "/custom",
+        "host_origin_protection": False,
     }

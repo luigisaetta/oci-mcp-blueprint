@@ -26,6 +26,7 @@ def main() -> None:
         host=config.host,
         port=config.port,
         path=config.path,
+        host_origin_protection=False,
     )
 
 

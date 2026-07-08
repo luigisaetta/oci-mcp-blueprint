@@ -286,6 +286,11 @@ Initial configuration should support:
 * `MCP_SERVER_PATH`
 * `MCP_SERVER_LOG_LEVEL`
 
+When running the Streamable HTTP server, FastMCP host/origin protection is
+disabled by the entry point because OCI Enterprise AI Hosted Applications place
+the container behind an OCI-managed front door that controls the public Host
+header.
+
 Defaults should allow local execution without a `.env` file. No OCI-specific
 identifier or secret is required for the sample server.
 

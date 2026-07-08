@@ -58,6 +58,10 @@ The UI lets you customize the MCP path and log level. The server supports only
 FastMCP Streamable HTTP, which is the deployment target for OCI Hosted
 Applications.
 
+The server entry point disables FastMCP host/origin protection for this hosted
+deployment path because OCI controls the public front door and forwards traffic
+to the container.
+
 ## Optional JWT Protection
 
 JWT protection is configured at the OCI Hosted Application layer. When enabled,
@@ -73,7 +77,6 @@ After a live deployment, the factory returns:
 
 ```text
 hosted_application_invoke_url
-hosted_application_health_url
 hosted_application_mcp_url
 hosted_application_id
 hosted_deployment_id

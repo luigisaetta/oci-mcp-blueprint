@@ -130,8 +130,8 @@ http://localhost:3100
 ```
 
 The factory builds the root MCP server image, pushes it to OCIR, creates an OCI
-Enterprise AI Hosted Application deployment, and returns the hosted `/mcp` and
-`/health` URLs. See
+Enterprise AI Hosted Application deployment, validates the hosted MCP endpoint
+with `list_tools`, and returns the hosted `/mcp` URL. See
 [docs/oci-hosted-deployment-factory.md](docs/oci-hosted-deployment-factory.md)
 for details.
 

@@ -180,7 +180,7 @@ def _build_dry_run_commands(
             "--hosted-deployment-id",
             "<hosted-deployment-ocid>",
         ],
-        _build_health_check_command(),
+        _build_mcp_list_tools_command(),
     ]
 
 
@@ -284,26 +284,30 @@ def _build_apply_commands(
             "--hosted-deployment-id",
             "<hosted-deployment-ocid>",
         ],
-        _build_health_check_command(),
+        _build_mcp_list_tools_command(),
     ]
 
 
-def _build_health_check_command() -> list[str]:
-    """Build a portable health check command for the hosted MCP server.
+def _build_mcp_list_tools_command() -> list[str]:
+    """Build a portable MCP list_tools validation command.
 
     Returns:
-        list[str]: Python command that validates the health endpoint without
-        requiring curl to be installed in the Agent Factory API container.
+        list[str]: Python command that validates the deployed Streamable HTTP
+        MCP endpoint through the standard `list_tools` operation.
     """
 
     return [
         "python",
         "-c",
         (
-            "import sys, urllib.request; "
-            "urllib.request.urlopen(sys.argv[1], timeout=30).read()"
+            "import asyncio, sys\n"
+            "from fastmcp import Client\n"
+            "async def main():\n"
+            "    async with Client(sys.argv[1], timeout=30) as client:\n"
+            "        await client.list_tools()\n"
+            "asyncio.run(main())"
         ),
-        "<deployed-health-endpoint>/health",
+        "<deployed-mcp-endpoint>",
     ]
 
 
@@ -344,7 +348,6 @@ def build_hosted_application_urls(invoke_url: str) -> dict[str, str]:
     clean_url = invoke_url.rstrip("/")
     return {
         "hosted_application_invoke_url": clean_url,
-        "hosted_application_health_url": f"{clean_url}/health",
         "hosted_application_mcp_url": f"{clean_url}/mcp",
     }
 

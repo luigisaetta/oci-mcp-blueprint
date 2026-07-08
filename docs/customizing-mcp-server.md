@@ -231,6 +231,10 @@ MCP_SERVER_PATH=/mcp \
 python -m oci_mcp_blueprint.server
 ```
 
+The default entry point disables FastMCP host/origin protection to support OCI
+Enterprise AI Hosted Applications, where the container receives traffic through
+an OCI-managed proxy.
+
 The server does not support `stdio`, `sse`, or a generic transport selection
 environment variable. Those modes are useful in other MCP contexts, but they do
 not fit this blueprint's OCI Enterprise AI deployment target.
