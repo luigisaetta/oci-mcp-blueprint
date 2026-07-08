@@ -144,6 +144,11 @@ specs/
 Domain logic is separated from FastMCP registration so that another MCP server
 can be created by replacing the domain package and adapting the tool layer.
 
+## Documentation
+
+- [docs/customizing-mcp-server.md](docs/customizing-mcp-server.md): file-by-file
+  guide for replacing the sample domain and creating a custom MCP server.
+
 ## Security Notes
 
 Do not commit secrets, private keys, API keys, OCI OCIDs, private endpoints, or
