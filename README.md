@@ -20,8 +20,8 @@ The project currently includes:
 - tests and specifications that document the intended behaviour;
 - local development instructions for running and validating the server;
 
-Future iterations will add container packaging and an OCI Enterprise AI
-deployment factory for building, publishing, and deploying the server.
+Future iterations will add an OCI Enterprise AI deployment factory for building,
+publishing, and deploying the server.
 
 ## Project Scope
 
@@ -110,6 +110,14 @@ python -m pylint src tests
 python -m pytest
 ```
 
+Run the Docker Compose deployment:
+
+```bash
+./start_server.sh
+oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp list-tools
+./stop_server.sh
+```
+
 ## Sample Tools
 
 The server is intentionally a sample server. The schema and rows are fake,
@@ -179,6 +187,8 @@ deployment.
 
 - [docs/customizing-mcp-server.md](docs/customizing-mcp-server.md): file-by-file
   guide for replacing the sample domain and creating a custom MCP server.
+- [docs/docker-compose-deployment.md](docs/docker-compose-deployment.md): local
+  Docker Compose deployment and validation guide.
 
 ## Security Notes
 
@@ -188,5 +198,6 @@ variables, ignored local configuration files, or documented placeholders.
 
 ## Current Status
 
-The repository contains the first sample FastMCP implementation. The next major
-steps are container packaging and the OCI Enterprise AI deployment factory.
+The repository contains the first sample FastMCP implementation and a local
+Docker Compose deployment. The next major step is the OCI Enterprise AI
+deployment factory.

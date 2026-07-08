@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+* Added a Docker Compose deployment for the Streamable HTTP MCP server.
 * Added a Streamable HTTP command-line client for testing local and remote MCP
   endpoints.
 * Added the initial specification for the sample Python FastMCP server.
