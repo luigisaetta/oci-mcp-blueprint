@@ -9,6 +9,7 @@ from collections.abc import Callable
 from typing import TypeAlias
 
 from fastmcp import FastMCP
+from starlette.responses import JSONResponse
 
 from oci_mcp_blueprint.config import ServerConfig
 from oci_mcp_blueprint.domain import data_service, schema_service
@@ -37,6 +38,12 @@ def create_mcp_server(
 
     resolved_config = config or ServerConfig()
     mcp = FastMCP(resolved_config.name)
+
+    @mcp.custom_route("/health", methods=["GET"], include_in_schema=False)
+    async def health(_request):
+        """Return server health for hosted deployment readiness checks."""
+
+        return JSONResponse({"status": "ok"})
 
     @mcp.tool(
         name="get_schema",

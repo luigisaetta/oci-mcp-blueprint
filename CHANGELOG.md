@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+* Added the OCI Hosted Deployment Factory for building, pushing, and deploying
+  the MCP server image to OCI Enterprise AI Hosted Applications.
 * Added a Docker Compose deployment for the Streamable HTTP MCP server.
 * Added a Streamable HTTP command-line client for testing local and remote MCP
   endpoints.

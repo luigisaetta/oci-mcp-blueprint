@@ -19,9 +19,8 @@ The project currently includes:
 - centralized runtime configuration for local and cloud execution;
 - tests and specifications that document the intended behaviour;
 - local development instructions for running and validating the server;
-
-Future iterations will add an OCI Enterprise AI deployment factory for building,
-publishing, and deploying the server.
+- a local Agent Factory for building, publishing, and deploying the server to
+  OCI Enterprise AI Hosted Applications.
 
 ## Project Scope
 
@@ -118,6 +117,24 @@ oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp list-tools
 ./stop_server.sh
 ```
 
+Run the OCI Hosted Deployment Factory locally:
+
+```bash
+./start_factory.sh --build
+```
+
+Then open the factory UI at:
+
+```text
+http://localhost:3100
+```
+
+The factory builds the root MCP server image, pushes it to OCIR, creates an OCI
+Enterprise AI Hosted Application deployment, and returns the hosted `/mcp` and
+`/health` URLs. See
+[docs/oci-hosted-deployment-factory.md](docs/oci-hosted-deployment-factory.md)
+for details.
+
 ## Sample Tools
 
 The server is intentionally a sample server. The schema and rows are fake,
@@ -174,6 +191,7 @@ src/oci_mcp_blueprint/
     tools.py
 tests/unit/
 specs/
+agent-factory/
 ```
 
 Domain logic is separated from FastMCP registration so that another MCP server
