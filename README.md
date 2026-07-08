@@ -12,17 +12,16 @@ The goal is to provide both a practical reference implementation and the
 supporting deployment infrastructure needed to adapt the server to real
 enterprise use cases.
 
-The project will include:
+The project currently includes:
 
 - a Python MCP server skeleton with a clear project structure;
-- sample MCP tools, resources, and prompts that demonstrate the expected
-  extension points;
+- two sample MCP tools that demonstrate the expected extension points;
 - centralized runtime configuration for local and cloud execution;
 - tests and specifications that document the intended behaviour;
 - local development instructions for running and validating the server;
-- container packaging for repeatable deployment;
-- an OCI Enterprise AI deployment factory for building, publishing, and
-  deploying the server.
+
+Future iterations will add container packaging and an OCI Enterprise AI
+deployment factory for building, publishing, and deploying the server.
 
 ## Project Scope
 
@@ -48,19 +47,102 @@ This project follows a spec-driven development workflow. Meaningful features,
 protocol changes, deployment changes, and behavioural changes should start with
 a specification under `specs/` before implementation.
 
+The first sample server design is documented in
+[specs/001-sample-fastmcp-server.md](specs/001-sample-fastmcp-server.md). It
+defines a Python FastMCP server with two example tools, `get_schema` and
+`get_data`, backed by hard-coded fake database metadata and simulated rows.
+
 The expected local Conda environment name is:
 
 ```bash
 conda activate oci-mcp-blueprint
 ```
 
-When the implementation is added, project checks should use the standard Python
-tooling:
+Install the package and development dependencies:
 
-- `black` for formatting;
-- `pylint` for linting;
-- `pytest` for unit tests;
-- coverage reporting when behaviour is affected.
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Run the sample MCP server:
+
+```bash
+python -m oci_mcp_blueprint.server
+```
+
+The same entry point is available as a console script:
+
+```bash
+oci-mcp-blueprint-server
+```
+
+Run the project checks:
+
+```bash
+python -m black --check .
+python -m pylint src tests
+python -m pytest
+```
+
+## Sample Tools
+
+The server is intentionally a sample server. The schema and rows are fake,
+hard-coded, deterministic data used only to demonstrate how to build a modular
+MCP server.
+
+### get_schema
+
+Returns a structured description of the fake order-management database schema.
+It supports:
+
+- `table_name`: optional table filter;
+- `include_sample_rows`: optional flag to include fake rows in the schema
+  response.
+
+### get_data
+
+Returns simulated rows from the fake database. It accepts:
+
+- `condition`: required demo filter expression;
+- `table_name`: optional table name, default `orders`;
+- `limit`: optional row limit, default `10`.
+
+The condition is not SQL and is never executed against a database. Supported
+forms are:
+
+```text
+field == value
+field != value
+field contains value
+```
+
+Example conditions:
+
+```text
+status == shipped
+customer_name contains acme
+total_amount != 0
+```
+
+## Project Layout
+
+```text
+src/oci_mcp_blueprint/
+  config.py
+  server.py
+  domain/
+    fake_database.py
+    schema_service.py
+    data_service.py
+  mcp/
+    models.py
+    tools.py
+tests/unit/
+specs/
+```
+
+Domain logic is separated from FastMCP registration so that another MCP server
+can be created by replacing the domain package and adapting the tool layer.
 
 ## Security Notes
 
@@ -70,6 +152,5 @@ variables, ignored local configuration files, or documented placeholders.
 
 ## Current Status
 
-The repository is at the initial blueprint stage. The first implementation work
-will define the project structure, specifications, sample MCP server, local
-runtime, tests, packaging, and OCI Enterprise AI deployment factory.
+The repository contains the first sample FastMCP implementation. The next major
+steps are container packaging and the OCI Enterprise AI deployment factory.

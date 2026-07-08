@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oci-mcp-blueprint"
+version = "0.1.0"
+description = "Blueprint for a sample Python FastMCP server deployable on OCI Enterprise AI."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+  { name = "L. Saetta" }
+]
+dependencies = [
+  "fastmcp==3.4.3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "black",
+  "pylint",
+  "pytest",
+  "pytest-cov",
+]
+
+[project.scripts]
+oci-mcp-blueprint-server = "oci_mcp_blueprint.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--cov=oci_mcp_blueprint --cov-report=term-missing"
+
+[tool.pylint.main]
+py-version = "3.11"
+source-roots = ["src"]
+
+[tool.pylint.format]
+max-line-length = 88
+
+[tool.pylint.messages_control]
+disable = [
+  "missing-module-docstring",
+  "duplicate-code",
+  "too-few-public-methods",
+]
