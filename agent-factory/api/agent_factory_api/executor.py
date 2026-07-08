@@ -165,7 +165,10 @@ def execute_live_deployment_commands(  # pylint: disable=too-many-locals
             },
         )
 
-        hosted_application_id = _find_existing_hosted_application_id(
+        (
+            hosted_application_id,
+            hosted_application_endpoint_url,
+        ) = _find_existing_hosted_application(
             payload=payload,
             compartment_id=resolved_identifiers["compartment_id"],
             progress_callback=progress_callback,
@@ -185,6 +188,9 @@ def execute_live_deployment_commands(  # pylint: disable=too-many-locals
             hosted_application_id = _extract_identifier(
                 hosted_application_output,
                 entity_type="HOSTED_APPLICATION",
+            )
+            hosted_application_endpoint_url = (
+                _find_endpoint_url(hosted_application_output) or ""
             )
         if not hosted_application_id:
             raise CommandExecutionError(
@@ -230,7 +236,9 @@ def execute_live_deployment_commands(  # pylint: disable=too-many-locals
             cwd=repo_root,
             secrets=_deployment_secrets(payload),
         )
-        endpoint_url = _find_endpoint_url(readiness_output) or _build_invoke_url(
+        endpoint_url = _select_endpoint_url(
+            readiness_output=readiness_output,
+            hosted_application_endpoint_url=hosted_application_endpoint_url,
             region=str(payload["region"]),
             hosted_application_id=hosted_application_id,
         )
@@ -675,15 +683,15 @@ def _load_json_output(
     )
 
 
-def _find_existing_hosted_application_id(  # pylint: disable=too-many-arguments
+def _find_existing_hosted_application(  # pylint: disable=too-many-arguments
     *,
     payload: dict[str, Any],
     compartment_id: str,
     progress_callback: ProgressCallback,
     cwd: Path,
     secrets: list[str],
-) -> str | None:
-    """Return an existing Hosted Application OCID for the requested display name.
+) -> tuple[str | None, str]:
+    """Return an existing Hosted Application OCID and endpoint URL.
 
     Args:
         payload: Normalized deployment payload.
@@ -693,7 +701,8 @@ def _find_existing_hosted_application_id(  # pylint: disable=too-many-arguments
         secrets: Secret values to redact from command output.
 
     Returns:
-        str | None: Existing Hosted Application OCID, if one is found.
+        tuple[str | None, str]: Existing Hosted Application OCID, if one is
+        found, and its endpoint URL when present in the OCI CLI list output.
     """
 
     progress_callback("hosted-application", "running", {"action": "lookup"})
@@ -713,9 +722,10 @@ def _find_existing_hosted_application_id(  # pylint: disable=too-many-arguments
         and not _is_deleted_hosted_application(item)
     ]
     if not matches:
-        return None
+        return None, ""
     hosted_application = matches[0]
     hosted_application_id = _first_string(hosted_application, "id")
+    endpoint_url = _find_endpoint_url(hosted_application) or ""
     lifecycle_state = _first_string(
         hosted_application,
         "lifecycle-state",
@@ -737,9 +747,10 @@ def _find_existing_hosted_application_id(  # pylint: disable=too-many-arguments
             "reused": True,
             "display_name": display_name,
             "lifecycle_state": "ACTIVE",
+            "endpoint_url": endpoint_url or None,
         },
     )
-    return hosted_application_id
+    return hosted_application_id, endpoint_url
 
 
 def _wait_for_hosted_application(  # pylint: disable=too-many-arguments
@@ -1196,6 +1207,32 @@ def _find_endpoint_url(command_output: dict[str, Any]) -> str | None:
             if "endpoint" in normalized_key or normalized_key.endswith("url"):
                 return value
     return None
+
+
+def _select_endpoint_url(
+    *,
+    readiness_output: dict[str, Any],
+    hosted_application_endpoint_url: str,
+    region: str,
+    hosted_application_id: str,
+) -> str:
+    """Select the best Hosted Application endpoint URL for runtime calls.
+
+    OCI CLI responses can expose the public invoke endpoint on either the
+    Hosted Deployment readiness payload or the Hosted Application payload. The
+    concrete endpoint returned by OCI should be preferred over the deterministic
+    control-plane fallback because it can contain routing details required by
+    the Hosted Application front door.
+    """
+
+    return (
+        _find_endpoint_url(readiness_output)
+        or hosted_application_endpoint_url
+        or _build_invoke_url(
+            region=region,
+            hosted_application_id=hosted_application_id,
+        )
+    )
 
 
 def _deployment_lifecycle_state(command_output: dict[str, Any]) -> str | None:

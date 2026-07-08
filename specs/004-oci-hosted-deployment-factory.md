@@ -120,6 +120,10 @@ The deployed MCP server exposes:
 <invoke_url>/mcp
 ```
 
+The factory must prefer concrete endpoint URLs returned by OCI CLI responses
+over deterministic control-plane fallback URLs. Fallback URL construction is
+allowed only when OCI responses do not expose an endpoint.
+
 For a completed deployment, the factory returns:
 
 ```text

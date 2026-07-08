@@ -22,6 +22,7 @@ from agent_factory_api.commands import (  # noqa: E402
     build_hosted_application_urls,
     build_resolved_identifiers,
 )
+from agent_factory_api.executor import _select_endpoint_url  # noqa: E402
 from agent_factory_api.models import (  # noqa: E402
     redact_payload,
     validate_deployment_payload,
@@ -146,6 +147,32 @@ def test_hosted_application_urls_are_mcp_specific() -> None:
     assert urls["hosted_application_mcp_url"] == "https://example.test/invoke/mcp"
     assert "hosted_application_agent_card_url" not in urls
     assert "hosted_application_message_stream_url" not in urls
+
+
+def test_select_endpoint_url_prefers_concrete_oci_endpoint() -> None:
+    """Verify health checks prefer OCI-returned endpoints over fallback URLs."""
+
+    endpoint_url = _select_endpoint_url(
+        readiness_output={},
+        hosted_application_endpoint_url="https://hosted-app.example.com/invoke",
+        region="us-chicago-1",
+        hosted_application_id="ocid1.generativeaihostedapplication.oc1..example",
+    )
+
+    assert endpoint_url == "https://hosted-app.example.com/invoke"
+
+
+def test_select_endpoint_url_prefers_readiness_endpoint() -> None:
+    """Verify deployment readiness endpoint wins when both outputs include URLs."""
+
+    endpoint_url = _select_endpoint_url(
+        readiness_output={"data": {"endpoint-url": "https://ready.example.com/invoke"}},
+        hosted_application_endpoint_url="https://hosted-app.example.com/invoke",
+        region="us-chicago-1",
+        hosted_application_id="ocid1.generativeaihostedapplication.oc1..example",
+    )
+
+    assert endpoint_url == "https://ready.example.com/invoke"
 
 
 def test_ready_script_does_not_embed_plaintext_secrets() -> None:
