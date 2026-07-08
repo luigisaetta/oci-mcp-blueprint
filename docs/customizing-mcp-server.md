@@ -235,6 +235,37 @@ The server does not support `stdio`, `sse`, or a generic transport selection
 environment variable. Those modes are useful in other MCP contexts, but they do
 not fit this blueprint's OCI Enterprise AI deployment target.
 
+## Command-Line Client
+
+The package includes a small client for testing local and remote Streamable HTTP
+endpoints:
+
+```bash
+oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp list-tools
+oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp get-schema
+oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp get-data "status == shipped"
+```
+
+For a protected remote deployment, pass a bearer token explicitly or through
+`MCP_CLIENT_BEARER_TOKEN`:
+
+```bash
+oci-mcp-blueprint-client \
+  --url https://example-hosted-app.example.com/mcp \
+  --bearer-token "$MCP_CLIENT_BEARER_TOKEN" \
+  list-tools
+```
+
+Use the generic command after adding custom tools:
+
+```bash
+oci-mcp-blueprint-client call-tool my_tool --arguments '{"value": 42}'
+```
+
+When custom tools are added, update the CLI only if a first-class convenience
+command is useful. The `call-tool` command can already invoke arbitrary tools
+with a JSON object payload.
+
 ## Suggested Customization Workflow
 
 1. Write or update a specification under `specs/`.

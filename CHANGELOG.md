@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+* Added a Streamable HTTP command-line client for testing local and remote MCP
+  endpoints.
 * Added the initial specification for the sample Python FastMCP server.
 * Added the first modular implementation of the sample FastMCP server with
   `get_schema` and `get_data` tools.

@@ -25,6 +25,7 @@ dev = [
 ]
 
 [project.scripts]
+oci-mcp-blueprint-client = "oci_mcp_blueprint.client:main"
 oci-mcp-blueprint-server = "oci_mcp_blueprint.server:main"
 
 [tool.setuptools.packages.find]

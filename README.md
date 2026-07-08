@@ -85,6 +85,23 @@ The same entry point is available as a console script:
 oci-mcp-blueprint-server
 ```
 
+Test a local or remote MCP endpoint with the command-line client:
+
+```bash
+oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp list-tools
+oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp get-schema
+oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp get-data "status == shipped"
+```
+
+For a protected remote deployment:
+
+```bash
+oci-mcp-blueprint-client \
+  --url https://example-hosted-app.example.com/mcp \
+  --bearer-token "$MCP_CLIENT_BEARER_TOKEN" \
+  list-tools
+```
+
 Run the project checks:
 
 ```bash
@@ -137,6 +154,7 @@ total_amount != 0
 
 ```text
 src/oci_mcp_blueprint/
+  client.py
   config.py
   server.py
   domain/
