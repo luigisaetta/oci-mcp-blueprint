@@ -117,7 +117,34 @@ oci-mcp-blueprint-client --url http://127.0.0.1:8080/mcp list-tools
 ./stop_server.sh
 ```
 
-Run the OCI Hosted Deployment Factory locally:
+## OCI Hosted Deployment Factory
+
+The OCI Hosted Deployment Factory is a local web application that helps you
+deploy this blueprint's MCP server to OCI Enterprise AI Hosted Applications.
+
+It is not part of the deployed MCP runtime. Instead, it is an operator tool that
+runs on your workstation or jump host and guides the deployment workflow:
+
+- collects OCI, OCIR, Hosted Application, and MCP runtime settings;
+- validates inputs and OCIR credentials;
+- builds the repository root `Dockerfile` as the MCP server image;
+- pushes the image to OCI Container Registry;
+- creates or reuses the OCI Enterprise AI Hosted Application;
+- creates a Hosted Deployment from the pushed image;
+- validates the hosted MCP endpoint with the standard MCP `list_tools`
+  operation;
+- returns the hosted MCP Streamable HTTP URL.
+
+The factory itself has two local services:
+
+- `agent-factory/api`: FastAPI backend for deployment orchestration.
+- `agent-factory/ui`: Next.js UI for guided input and progress tracking.
+
+The deployed runtime remains the Python FastMCP server from
+`src/oci_mcp_blueprint`; it exposes Streamable HTTP at `/mcp` and does not
+include the factory UI or API.
+
+Start the factory locally:
 
 ```bash
 ./start_factory.sh --build
