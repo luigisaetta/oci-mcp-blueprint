@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+* Added Codex-oriented customization guidance with a prompt template,
+  information checklist, example brief, and definition of done.
 * Added a safe `.env.example` template for local MCP server, client, and Agent
   Factory environment variables.
 * Added the OCI Hosted Deployment Factory for building, pushing, and deploying

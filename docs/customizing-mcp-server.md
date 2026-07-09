@@ -270,6 +270,118 @@ When custom tools are added, update the CLI only if a first-class convenience
 command is useful. The `call-tool` command can already invoke arbitrary tools
 with a JSON object payload.
 
+## Using This Guide With Codex
+
+Codex works best when the customization request describes the new MCP contract,
+data source, configuration, and expected errors before implementation starts.
+Use this section as a short brief template when asking Codex to turn the sample
+server into your own MCP server.
+
+### Information To Provide
+
+Before asking Codex to modify the repository, provide:
+
+- target domain and purpose of the custom MCP server;
+- list of MCP tools to expose;
+- input arguments, types, defaults, and validation rules for each tool;
+- expected JSON response shape for successful calls;
+- predictable error cases and how clients should see them;
+- data source type, such as fixture data, REST API, database, file, or OCI
+  service;
+- whether external systems should be mocked in unit tests;
+- required runtime environment variables, with safe example values;
+- whether the OCI Hosted Deployment Factory needs new runtime variables;
+- example `call-tool` invocations that should work after implementation.
+
+Do not include real credentials, OCIDs, private endpoints, customer data, or
+local machine paths in the prompt. Use placeholders and describe where real
+values should come from at runtime.
+
+### Prompt Template
+
+Copy and adapt this prompt when starting a customization task with Codex:
+
+```text
+I want to customize this OCI MCP Blueprint into an MCP server for:
+<domain and purpose>
+
+Keep the repository scope unchanged:
+- Python FastMCP server
+- Streamable HTTP only
+- OCI Enterprise AI hosted deployment compatibility
+- spec-driven workflow
+
+Please first create or update the relevant spec under specs/ before changing
+production code.
+
+Tools to expose:
+1. Tool name: <name>
+   Purpose: <purpose>
+   Inputs: <name, type, required/default, validation>
+   Success response: <JSON shape>
+   Expected errors: <error names and client-facing messages>
+   Example call: oci-mcp-blueprint-client call-tool <name> --arguments '<json>'
+
+Data source:
+- Type: <fixture, REST API, database, file, OCI service, other>
+- Runtime access pattern: <how code should access it>
+- Test strategy: <fake, mock, fixture, no external calls>
+
+Configuration:
+- ENV_VAR_NAME: <purpose, required/optional, safe example>
+
+Documentation:
+- Update README and docs/customizing-mcp-server.md if public behaviour,
+  setup, or deployment changes.
+
+Validation:
+- Add or update unit tests for success paths, validation failures, and expected
+  error mapping.
+- Run black, pylint, pytest, and coverage checks when done.
+```
+
+### Minimal Example Brief
+
+This smaller example is enough for a straightforward fixture-backed
+customization:
+
+```text
+Customize the sample server into an inventory MCP server.
+
+Create a spec first. Replace the fake order database with deterministic
+inventory fixture data.
+
+Expose these tools:
+- get_inventory_schema: no required input, returns product and warehouse
+  metadata.
+- search_inventory: inputs sku optional string, warehouse_id optional string,
+  limit optional integer default 10 max 100. Returns matching inventory rows.
+
+Return controlled errors for unknown warehouse_id and invalid limit.
+Keep all data in fixture modules for now. Do not add external dependencies or
+real OCI calls. Update tests, README examples, and run the standard checks.
+```
+
+### Customization Definition Of Done
+
+A Codex-assisted customization is complete only when:
+
+- the relevant specification exists and describes the new MCP contract;
+- sample fake order-management behaviour has been replaced or clearly confined
+  to tests and examples;
+- each custom tool appears in `list-tools`;
+- documented `call-tool` examples work with the expected JSON payloads;
+- domain logic remains testable without starting FastMCP;
+- configuration is centralized in `config.py` and documented with safe
+  examples;
+- secrets and environment-specific identifiers are not committed;
+- unit tests cover success paths, validation failures, and expected error
+  mapping;
+- README, deployment docs, and this guide are updated when public behaviour or
+  runtime setup changes;
+- `black`, `pylint`, `pytest`, and coverage checks have been run or any
+  blocker has been documented.
+
 ## Suggested Customization Workflow
 
 1. Write or update a specification under `specs/`.
