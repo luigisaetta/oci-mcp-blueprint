@@ -6,11 +6,15 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* Pinned mutually compatible Agent Factory API `oci` and `oci-cli`
+  dependencies for repeatable local Docker image rebuilds.
 * Restricted the sample server runtime to FastMCP Streamable HTTP only, aligned
   with the OCI Enterprise AI hosted deployment target.
 
 ### Added
 
+* Added a safe `.env.example` template for local MCP server, client, and Agent
+  Factory environment variables.
 * Added the OCI Hosted Deployment Factory for building, pushing, and deploying
   the MCP server image to OCI Enterprise AI Hosted Applications.
 * Added a Docker Compose deployment for the Streamable HTTP MCP server.

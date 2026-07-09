@@ -40,6 +40,16 @@ The local machine running the factory needs:
   Deployments.
 * OCIR username and auth token/password.
 
+The factory API image installs `oci==2.181.1` and `oci-cli==3.89.1` so OCI SDK
+and command behaviour are repeatable across local rebuilds. Review and update
+the pins intentionally when OCI CLI support for newer OCI APIs is required.
+
+Optional local shell defaults are listed in the repository root `.env.example`.
+Copy the values you need into an ignored `.env` file or export them before
+running `./start_factory.sh`. The template includes only safe defaults for
+`OCI_PROFILE`, `OCI_AUTH_MODE`, and `NEXT_PUBLIC_FACTORY_API_URL`; provide OCIR
+credentials and IDCS secrets through the UI when needed.
+
 The API service mounts the repository root read-only and the host Docker socket
 so it can build and push the MCP server image.
 

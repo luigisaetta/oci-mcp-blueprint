@@ -57,6 +57,15 @@ The repository root also provides:
 The API container mounts the repository root read-only through
 `AGENT_FACTORY_REPO_ROOT` so it can build the root MCP server `Dockerfile`.
 
+The API Python dependency set must pin the OCI SDK and OCI CLI packages to
+concrete, mutually compatible versions. This keeps factory command behaviour
+repeatable across local Docker image rebuilds.
+
+The repository may provide a committed `.env.example` file with safe local
+defaults and empty placeholders for variables consumed by the local server,
+client, and factory. The example file must not contain secrets, OCIDs, private
+endpoints, or local machine paths.
+
 ## Runtime Environment
 
 The Hosted Application runtime environment must configure the MCP server with:
@@ -153,6 +162,10 @@ The feature is accepted when:
 * The factory validates the hosted runtime by running MCP `list_tools`.
 * Documentation describes how to run and customize the Hosted Deployment
   Factory.
+* Dependency files pin OCI SDK and OCI CLI packages to concrete, mutually
+  compatible versions.
+* A safe `.env.example` documents local environment variables without embedding
+  secrets or environment-specific identifiers.
 * Tests cover validation, command planning, runtime environment generation,
   ready script generation, endpoint URL derivation, and MCP `list_tools`
   validation.

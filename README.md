@@ -63,6 +63,10 @@ Install the package and development dependencies:
 python -m pip install -e ".[dev]"
 ```
 
+Optional local environment templates are documented in `.env.example`. Copy the
+values you need into an ignored `.env` file or export them in your shell before
+starting the local server, client, or deployment factory.
+
 Run the sample MCP server:
 
 ```bash
@@ -240,6 +244,10 @@ deployment.
 Do not commit secrets, private keys, API keys, OCI OCIDs, private endpoints, or
 environment-specific identifiers. Runtime configuration should use environment
 variables, ignored local configuration files, or documented placeholders.
+
+The committed `.env.example` file contains only safe local defaults and empty
+placeholders. Keep real tokens, passwords, OCIDs, and environment-specific URLs
+in an ignored `.env` file or an external secret store.
 
 ## Current Status
 
