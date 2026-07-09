@@ -1,6 +1,6 @@
 """
 Author: L. Saetta
-Date last modified: 2026-07-08
+Date last modified: 2026-07-09
 License: MIT
 Description: Unit tests for the Streamable HTTP command-line MCP client.
 """
@@ -83,6 +83,13 @@ def test_parse_json_object_rejects_arrays():
         client.parse_json_object("[]")
 
 
+def test_parse_json_object_rejects_invalid_json():
+    """Verify malformed JSON payloads produce a controlled error."""
+
+    with pytest.raises(ValueError, match="Invalid JSON arguments"):
+        client.parse_json_object("{not-json")
+
+
 def test_build_tool_call_maps_get_schema():
     """Verify get-schema command arguments map to the sample tool."""
 
@@ -126,6 +133,46 @@ def test_build_tool_call_maps_generic_call_tool():
     assert client.build_tool_call(args) == ("custom_tool", {"value": 42})
 
 
+def test_build_tool_call_rejects_unsupported_command():
+    """Verify unknown parsed commands are rejected predictably."""
+
+    args = Namespace(command="unknown-command")
+
+    with pytest.raises(ValueError, match="Unsupported command: unknown-command"):
+        client.build_tool_call(args)
+
+
+def test_create_client_passes_connection_settings(monkeypatch):
+    """Verify FastMCP client construction receives CLI connection settings."""
+
+    captured_arguments = {}
+
+    class FakeFastMcpClient:
+        """Capture arguments passed to the FastMCP client constructor."""
+
+        def __init__(self, url, auth, timeout):
+            """Store constructor arguments for assertion."""
+
+            captured_arguments["url"] = url
+            captured_arguments["auth"] = auth
+            captured_arguments["timeout"] = timeout
+
+    monkeypatch.setattr(client, "Client", FakeFastMcpClient)
+
+    created_client = client.create_client(
+        url="https://example.com/mcp",
+        bearer_token="token-value",
+        timeout=12.5,
+    )
+
+    assert isinstance(created_client, FakeFastMcpClient)
+    assert captured_arguments == {
+        "url": "https://example.com/mcp",
+        "auth": "token-value",
+        "timeout": 12.5,
+    }
+
+
 def test_serialize_result_uses_pydantic_model_dump():
     """Verify Pydantic-style results become JSON-serializable values."""
 
@@ -165,6 +212,22 @@ def test_serialize_result_prefers_fastmcp_dataclass_data():
     )
 
     assert client.serialize_result(result) == {"row_count": 1}
+
+
+def test_serialize_result_serializes_plain_dataclasses():
+    """Verify dataclasses without FastMCP data payloads are serialized by field."""
+
+    @dataclass
+    class PlainResult:
+        """Small plain dataclass result."""
+
+        name: str
+        values: tuple[int, int]
+
+    assert client.serialize_result(PlainResult(name="sample", values=(1, 2))) == {
+        "name": "sample",
+        "values": [1, 2],
+    }
 
 
 def test_run_command_lists_tools(monkeypatch):
@@ -210,6 +273,25 @@ def test_run_command_calls_tool(monkeypatch):
     assert result["tool_name"] == "get_data"
 
 
+def test_main_prints_successful_result(monkeypatch, capsys):
+    """Verify main prints JSON and returns zero for successful commands."""
+
+    async def fake_run_command(args):
+        """Return a deterministic result without opening a network client."""
+
+        assert args.command == "list-tools"
+        return {"tools": ["get_schema"]}
+
+    monkeypatch.setattr(client, "run_command", fake_run_command)
+
+    exit_code = client.main(["list-tools"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert '"tools": [' in captured.out
+    assert "get_schema" in captured.out
+
+
 def test_main_returns_error_for_invalid_json(capsys):
     """Verify invalid JSON produces a non-zero exit code."""
 
@@ -218,3 +300,20 @@ def test_main_returns_error_for_invalid_json(capsys):
     captured = capsys.readouterr()
     assert exit_code == 1
     assert "Tool arguments must be a JSON object" in captured.err
+
+
+def test_main_returns_unexpected_error_code(monkeypatch, capsys):
+    """Verify unexpected command failures return the distinct exit code."""
+
+    async def fake_run_command(_args):
+        """Raise an unexpected runtime error."""
+
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(client, "run_command", fake_run_command)
+
+    exit_code = client.main(["list-tools"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert "Unexpected error: boom" in captured.err

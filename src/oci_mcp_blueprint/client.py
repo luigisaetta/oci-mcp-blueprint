@@ -1,6 +1,6 @@
 """
 Author: L. Saetta
-Date last modified: 2026-07-08
+Date last modified: 2026-07-09
 License: MIT
 Description: Command-line client for testing Streamable HTTP MCP endpoints.
 """
@@ -266,5 +266,5 @@ def serialize_result(value: Any) -> Any:
     return serialized_value
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     sys.exit(main())
